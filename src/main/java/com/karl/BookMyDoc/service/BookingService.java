@@ -83,6 +83,23 @@ public class BookingService {
         );
     }
 
+    @Transactional
+    public boolean cancelBooking(Long bookingId){
+        String emailId = SecurityContextHolder.getContext().getAuthentication().getName();
+        List<Booking> bookings = bookingRepository.findBookingsByPatient(emailId);
+
+        for(int i=0; i<bookings.size(); i++){
+            Booking booking = bookings.get(i);
+            if(booking.getB_id().equals(bookingId)){
+                bookings.get(i).setBookingStatus(BookingStatus.CANCELLED);
+                bookings.get(i).getSlot().setStatus(SlotStatus.AVAILABLE);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     //Get Patient Bookings
     public List<BookingResponse> myBookings(){
         String emailId = SecurityContextHolder.getContext().getAuthentication().getName();
