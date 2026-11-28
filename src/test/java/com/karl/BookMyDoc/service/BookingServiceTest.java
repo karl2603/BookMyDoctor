@@ -14,8 +14,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -63,5 +65,28 @@ public class BookingServiceTest {
 
         Assertions.assertEquals(BookingStatus.CANCELLED, booking.getBookingStatus());
         Assertions.assertEquals(SlotStatus.AVAILABLE, booking.getSlot().getStatus());
+    }
+
+    @Test
+    public void cancelBooking_bookingNotFound_throwsNotFound(){
+        Mockito.when(bookingRepository.findBookingByIdAndEmail(10L, "arvindrajkarl@gmail.com")).thenReturn(null);
+
+        ResponseStatusException exception = Assertions.assertThrows(ResponseStatusException.class, () -> bookingService.cancelBooking(10L));
+
+        Assertions.assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        Assertions.assertEquals("Booking not found", exception.getReason());
+    }
+
+    @Test
+    public void cancelBooking_alreadyCancelled_throwsConflict(){
+        Booking booking = new Booking();
+        booking.setB_id(10L);
+        booking.setBookingStatus(BookingStatus.CANCELLED);
+
+        Mockito.when(bookingRepository.findBookingByIdAndEmail(10L, "arvindrajkarl@gmail.com")).thenReturn(booking);
+        ResponseStatusException exception = Assertions.assertThrows(ResponseStatusException.class, () -> bookingService.cancelBooking(10L));
+
+        Assertions.assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        Assertions.assertEquals("Booking is already cancelled", exception.getReason());
     }
 }
