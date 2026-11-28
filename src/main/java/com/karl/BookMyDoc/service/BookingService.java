@@ -84,20 +84,14 @@ public class BookingService {
     }
 
     @Transactional
-    public boolean cancelBooking(Long bookingId){
+    public void cancelBooking(Long bookingId){
         String emailId = SecurityContextHolder.getContext().getAuthentication().getName();
-        List<Booking> bookings = bookingRepository.findBookingsByPatient(emailId);
+        Booking booking = bookingRepository.findBookingByIdAndEmail(bookingId, emailId);
+        if(booking == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Booking not found");
+        else if(booking.getBookingStatus().equals(BookingStatus.CANCELLED)) throw new ResponseStatusException(HttpStatus.CONFLICT, "Booking is already cancelled");
 
-        for(int i=0; i<bookings.size(); i++){
-            Booking booking = bookings.get(i);
-            if(booking.getB_id().equals(bookingId)){
-                bookings.get(i).setBookingStatus(BookingStatus.CANCELLED);
-                bookings.get(i).getSlot().setStatus(SlotStatus.AVAILABLE);
-                return true;
-            }
-        }
-
-        return false;
+        booking.setBookingStatus(BookingStatus.CANCELLED);
+        booking.getSlot().setStatus(SlotStatus.AVAILABLE);
     }
 
     //Get Patient Bookings
