@@ -25,6 +25,12 @@ public class BookingController {
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
+    @PutMapping("/bookings/cancel/{bookingId}")
+    public ResponseEntity<String> cancelBooking(@PathVariable("bookingId") Long bookingId){
+        bookingService.cancelBooking(bookingId);
+        return new ResponseEntity<>("Booking Cancelled", HttpStatus.OK);
+    }
+
     //Get Patients Bookings
     @GetMapping("/bookings/mybookings")
     public List<BookingResponse> myBookings(){
