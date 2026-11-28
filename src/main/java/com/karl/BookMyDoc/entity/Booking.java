@@ -23,8 +23,8 @@ public class Booking {
     private Long b_id;
 
     @NotNull(message = "Slot is required")
-    @OneToOne
-    @JoinColumn(name = "slot_id", nullable = false, unique = true)
+    @ManyToOne
+    @JoinColumn(name = "slot_id", nullable = false)
     private Slot slot;
 
     @NotNull(message = "Patient is required")
