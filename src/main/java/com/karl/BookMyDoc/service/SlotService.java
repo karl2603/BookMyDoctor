@@ -2,8 +2,10 @@ package com.karl.BookMyDoc.service;
 
 import com.karl.BookMyDoc.dto.SlotRequest;
 import com.karl.BookMyDoc.dto.SlotResponse;
+import com.karl.BookMyDoc.entity.Booking;
 import com.karl.BookMyDoc.entity.Slot;
 import com.karl.BookMyDoc.entity.User;
+import com.karl.BookMyDoc.enums.BookingStatus;
 import com.karl.BookMyDoc.enums.SlotStatus;
 import com.karl.BookMyDoc.repository.SlotRepository;
 import com.karl.BookMyDoc.repository.UserRepository;
@@ -26,6 +28,34 @@ public class SlotService {
 
     @Autowired
     private UserRepository userRepository;
+
+    //Private methods
+    private boolean hasSlotOverlap(
+            List<Slot> existingSlots,
+            LocalDateTime newStartTime,
+            LocalDateTime newEndTime) {
+
+        for (Slot existingSlot : existingSlots) {
+
+            boolean startsBeforeNewEnds =
+                    existingSlot.getStartTime().isBefore(newEndTime);
+
+            boolean endsAfterNewStarts =
+                    existingSlot.getEndTime().isAfter(newStartTime);
+
+            if (startsBeforeNewEnds && endsAfterNewStarts) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private boolean isBookingAlreadyCancelled(Booking booking) {
+
+        return booking.getBookingStatus() == BookingStatus.CANCELLED;
+
+    }
 
     public SlotResponse createSlot(SlotRequest slotRequest){
         //Validation

@@ -20,6 +20,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collections;
@@ -175,5 +177,25 @@ public class SlotServiceTest {
                 LocalDateTime.of(2026, 11, 20, 11, 0),
                 LocalDateTime.of(2026, 11, 20, 10, 30));
         Assertions.assertThrows(ResponseStatusException.class, () -> slotService.createSlot(slotRequest));
+    }
+
+    //Unit test for private methods
+    @Test
+    public void testPrivateMethod_hasSlotOverlap() throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+        Method slotOverLap = SlotService.class.getDeclaredMethod("hasSlotOverlap", List.class, LocalDateTime.class, LocalDateTime.class);
+        slotOverLap.setAccessible(true);
+
+        //Existing slot timings
+        Slot slot = new Slot();
+        slot.setStartTime(LocalDateTime.of(2026, 1, 10, 10, 0));
+        slot.setEndTime(LocalDateTime.of(2026, 1, 10, 11, 0));
+        List<Slot> existingSlots = List.of(slot);
+
+        //New slot which overlaps the existing slot
+        LocalDateTime newStartTime = LocalDateTime.of(2026, 1, 10, 10, 30);
+        LocalDateTime newEndTime = LocalDateTime.of(2026, 1, 10, 11, 30);
+
+        Boolean overlap = (Boolean) slotOverLap.invoke(slotService, existingSlots, newStartTime, newEndTime);
+        Assertions.assertTrue(overlap);
     }
 }

@@ -89,4 +89,7 @@ public class BookingServiceTest {
         Assertions.assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
         Assertions.assertEquals("Booking is already cancelled", exception.getReason());
     }
+
+    //Unit Test for private method
+    @Test void
 }
