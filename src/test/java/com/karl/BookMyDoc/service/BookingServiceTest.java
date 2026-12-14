@@ -19,6 +19,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -91,5 +93,55 @@ public class BookingServiceTest {
     }
 
     //Unit Test for private method
-    @Test void
+    @Test
+    public void isBookingAlreadyCancelled_shouldReturnTrue_whenBookingStatusIsCancelled() throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+        Booking cancelledBooking = new Booking();
+        cancelledBooking.setBookingStatus(BookingStatus.CANCELLED);
+
+        Method isBookingAlreadyCancelled = BookingService.class.getDeclaredMethod("isBookingAlreadyCancelled", Booking.class);
+        isBookingAlreadyCancelled.setAccessible(true);
+
+        Boolean alreadyCancelled = (Boolean) isBookingAlreadyCancelled.invoke(bookingService, cancelledBooking);
+
+        Assertions.assertTrue(alreadyCancelled);
+    }
+
+    @Test
+    public void isBookingAlreadyCancelled_shouldReturnFalse_whenBookingStatusIsConfirmed() throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+        Booking cancelledBooking = new Booking();
+        cancelledBooking.setBookingStatus(BookingStatus.CONFIRMED);
+
+        Method isBookingAlreadyCancelled = BookingService.class.getDeclaredMethod("isBookingAlreadyCancelled", Booking.class);
+        isBookingAlreadyCancelled.setAccessible(true);
+
+        Boolean alreadyCancelled = (Boolean) isBookingAlreadyCancelled.invoke(bookingService, cancelledBooking);
+
+        Assertions.assertFalse(alreadyCancelled);
+    }
+
+    @Test
+    public void isBookingAlreadyCancelled_shouldReturnFalse_whenBookingStatusIsCompleted() throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+        Booking cancelledBooking = new Booking();
+        cancelledBooking.setBookingStatus(BookingStatus.COMPLETED);
+
+        Method isBookingAlreadyCancelled = BookingService.class.getDeclaredMethod("isBookingAlreadyCancelled", Booking.class);
+        isBookingAlreadyCancelled.setAccessible(true);
+
+        Boolean alreadyCancelled = (Boolean) isBookingAlreadyCancelled.invoke(bookingService, cancelledBooking);
+
+        Assertions.assertFalse(alreadyCancelled);
+    }
+
+    @Test
+    public void isBookingAlreadyCancelled_shouldReturnFalse_whenBookingStatusIsNoShow() throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+        Booking cancelledBooking = new Booking();
+        cancelledBooking.setBookingStatus(BookingStatus.NO_SHOW);
+
+        Method isBookingAlreadyCancelled = BookingService.class.getDeclaredMethod("isBookingAlreadyCancelled", Booking.class);
+        isBookingAlreadyCancelled.setAccessible(true);
+
+        Boolean alreadyCancelled = (Boolean) isBookingAlreadyCancelled.invoke(bookingService, cancelledBooking);
+
+        Assertions.assertFalse(alreadyCancelled);
+    }
 }

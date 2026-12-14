@@ -51,12 +51,6 @@ public class SlotService {
         return false;
     }
 
-    private boolean isBookingAlreadyCancelled(Booking booking) {
-
-        return booking.getBookingStatus() == BookingStatus.CANCELLED;
-
-    }
-
     public SlotResponse createSlot(SlotRequest slotRequest){
         //Validation
         if(!slotRequest.getStartTime().isBefore(slotRequest.getEndTime())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Start time should be before end time");

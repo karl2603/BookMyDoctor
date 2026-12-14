@@ -37,6 +37,13 @@ public class BookingService {
     @Autowired
     private DoctorProfileRepository doctorProfileRepository;
 
+    //Private method for testing
+    private boolean isBookingAlreadyCancelled(Booking booking) {
+
+        return booking.getBookingStatus() == BookingStatus.CANCELLED;
+
+    }
+
     //Concurrent Slot Booking
     @Transactional
     public BookingResponse bookSlot(BookingRequest bookingRequest){
