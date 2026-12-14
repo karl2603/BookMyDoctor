@@ -3,15 +3,21 @@ package com.karl.BookMyDoc.service;
 import com.karl.BookMyDoc.dto.SlotRequest;
 import com.karl.BookMyDoc.dto.SlotResponse;
 import com.karl.BookMyDoc.entity.Slot;
+import com.karl.BookMyDoc.entity.User;
 import com.karl.BookMyDoc.enums.SlotStatus;
 import com.karl.BookMyDoc.repository.SlotRepository;
+import com.karl.BookMyDoc.repository.UserRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
@@ -23,10 +29,30 @@ import java.util.List;
 public class SlotServiceTest {
 
     @Mock
+    UserRepository userRepository;
+
+    @Mock
     SlotRepository slotRepository;
 
     @InjectMocks
     SlotService slotService;
+
+
+    @BeforeEach
+    public void setUp(){
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(
+                        "arvindrajkarl@gmail.com",
+                        null,
+                        List.of()
+                )
+        );
+    }
+
+    @AfterEach
+    public void clearUp(){
+        SecurityContextHolder.clearContext();
+    }
 
     @Test
     public void getSlots_shouldReturnSlotResponses(){
@@ -90,6 +116,57 @@ public class SlotServiceTest {
         List<SlotResponse> slotResponses = slotService.getAvailableSlots(1L, date);
 
         Assertions.assertTrue(slotResponses.isEmpty());
+    }
+
+    @Test
+    public void createSlot_shouldCreateSlotSuccessfully() {
+        SlotRequest slotRequest = new SlotRequest(
+                LocalDateTime.of(2026, 11, 20, 10, 0),
+                LocalDateTime.of(2026, 11, 20, 10, 30)
+        );
+
+        SlotResponse expectedResponse = new SlotResponse(
+                null,
+                LocalDateTime.of(2026, 11, 20, 10, 0),
+                LocalDateTime.of(2026, 11, 20, 10, 30),
+                SlotStatus.AVAILABLE
+        );
+
+        User user = new User(
+                1L,
+                "Karl Arvindraj",
+                "arvindrajkarl@gmail.com",
+                "DOCTOR",
+                "Burlbed58#",
+                LocalDateTime.of(2026, 11, 1, 9, 0)
+        );
+
+        List<Slot> slots = List.of(
+                new Slot(
+                        1L,
+                        user,
+                        LocalDateTime.of(2026, 11, 20, 9, 0),
+                        LocalDateTime.of(2026, 11, 20, 9, 30),
+                        SlotStatus.AVAILABLE
+                ),
+                new Slot(
+                        2L,
+                        user,
+                        LocalDateTime.of(2026, 11, 20, 11, 0),
+                        LocalDateTime.of(2026, 11, 20, 11, 30),
+                        SlotStatus.BOOKED
+                )
+        );
+
+        Mockito.when(userRepository.findByEmail("arvindrajkarl@gmail.com")).thenReturn(user);
+        Mockito.when(slotRepository.getSlots(user.getU_id())).thenReturn(slots);
+
+        SlotResponse slotResponse = slotService.createSlot(slotRequest);
+
+        Assertions.assertEquals(expectedResponse.getSlotId(), slotResponse.getSlotId());
+        Assertions.assertEquals(expectedResponse.getStatus(), slotResponse.getStatus());
+        Assertions.assertEquals(expectedResponse.getStartTime(), slotResponse.getStartTime());
+        Assertions.assertEquals(expectedResponse.getEndTime(), slotResponse.getEndTime());
     }
 
     @Test
